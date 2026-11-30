@@ -585,7 +585,7 @@ export class World {
     this.rigPts.forEach(p => { p.material.uniforms.uOpacity.value = rigOp })
     this.sky.material.uniforms.uOpacity.value = smooth(0.66, 0.9, k)
 
-    // a lua atrás da plataforma: na chegada percorre as fases e pousa na fase real de hoje
+    // a lua atrás da plataforma: já entra na fase real do momento, na orientação do Hemisfério Sul (crescente em "C", à esquerda)
     const mx = this.narrow ? 28 : 42
     const my = (this.narrow ? 55 : 59) + (this.reduced ? 0 : Math.sin(t * 0.28) * 0.45)
     this.moonGroup.position.set(mx, my, -240)
@@ -595,14 +595,10 @@ export class World {
     const mLen = Math.hypot(mdx, mdy, mdz) || 1
     this.moonGroup.rotation.y = Math.atan2(mdx, mdz)
     this.moonGroup.rotation.x = -Math.asin(Math.max(-1, Math.min(1, mdy / mLen)))
-    const moonIntro = this.reduced
-      ? 1
-      : smooth(0.72, 1, k) * 0.35 + 0.65 * (this.doneAt < 0 ? 0 : easeOut(Math.min(1, (now - this.doneAt) / 2800)))
-    const phaseAnim = (((this.moonPhase - (1 - moonIntro) * 0.85) % 1) + 1) % 1
-    const alpha = phaseAnim * Math.PI * 2
+    const alpha = this.moonPhase * Math.PI * 2
     const illum = (1 - Math.cos(alpha)) * 0.5
-    const tilt = -0.32
-    const sx = Math.sin(alpha) * Math.cos(tilt)
+    const tilt = 0.32
+    const sx = -Math.sin(alpha) * Math.cos(tilt)
     const sy = Math.sin(alpha) * Math.sin(tilt)
     const sz = -Math.cos(alpha)
     this.moonPts.material.uniforms.uMoon.value.set(sx, sy, sz, illum)
